@@ -1,0 +1,23 @@
+# Compare the nonparametric method at c = 0.1 and c = 0.01 (rho = c/n).
+# Usage: Rscript compare_c.R <out dir, c = 0.1> <out dir, c = 0.01>
+a <- commandArgs(TRUE)[1]; b <- commandArgs(TRUE)[2]; rd <- function(d, f) read.csv(file.path(d, f))
+cat("== Weights (median over replicates), PVE* = 0.95 ==\n")
+w <- rbind(cbind(c = 0.1, rd(a, "weights_summary.csv")), cbind(c = 0.01, rd(b, "weights_summary.csv")))
+w <- subset(w, method == "Nonparametric" & pve_star == 0.95)
+print(aggregate(cbind(theta, ess, maxw, max_wcor) ~ tag + c, w, median), digits = 3, row.names = FALSE)
+cat("\n== Slope, nonparametric: median over 24 configurations per setting/error ==\n")
+s <- rbind(cbind(c = 0.1, rd(a, "ise_tables.csv")), cbind(c = 0.01, rd(b, "ise_tables.csv")))
+print(aggregate(cbind(AISE, ISB) ~ setting + het + c, subset(s, Method %in% c("Np-QR", "Np.QR")), median), digits = 3, row.names = FALSE)
+cat("\n== Slope: configurations where Np beats Para on AISE (of 48) ==\n")
+s$Method <- make.names(s$Method); x <- reshape(subset(s, Method != "Unweighted.QR")[, c("c", "setting", "N", "tau", "combo", "het", "Method", "AISE")],
+  idvar = c("c", "setting", "N", "tau", "combo", "het"), timevar = "Method", direction = "wide")
+print(aggregate(cbind(np_wins = AISE.Np.QR < AISE.Para.QR) ~ setting + c, x, sum), row.names = FALSE)
+cat("\n== Pairs, homoscedastic, PVE = PVE* = 0.95, tau = 0.5 ==\n")
+p <- rbind(cbind(c = 0.1, rd(a, "pairs_table.csv")), cbind(c = 0.01, rd(b, "pairs_table.csv")))
+p <- subset(p, !het & combo == "PVE*=0.95, PVE=0.95" & tau == 0.5 & method == "np")
+print(p[order(p$pair, p$N, -p$c), c("pair", "N", "c", "bias", "var", "rmse")], digits = 3, row.names = FALSE)
+cat("\n== 95% coverage, nonparametric (percentile / normal), by pair and N: min-max over tau ==\n")
+v <- rbind(cbind(c = 0.1, rd(a, "coverage_levels.csv")), cbind(c = 0.01, rd(b, "coverage_levels.csv")))
+v <- subset(v, level == 0.95 & method == "np")
+f <- function(x) sprintf("%.1f-%.1f", min(x), max(x))
+print(aggregate(cbind(percentile, normal) ~ pair + N + c, v, f), row.names = FALSE)
