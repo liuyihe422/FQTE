@@ -40,8 +40,8 @@ getC_ln = function(X){
   N = nrow(X)
   C = matrix(NA, nrow = N, ncol = 3)
   C[,1] = X[,1] + rnorm(N, 0, 1)
-  C[,2] = 0.2*X[,2] + rnorm(N, 0, 0.5)
-  C[,3] = 0.2*X[,3] + rnorm(N, 0, 0.5)
+  C[,2] = 0.2*X[,2] + rnorm(N, 0, sqrt(0.5))  # rerun v2: W2, W3 variance 0.5 (was sd 0.5)
+  C[,3] = 0.2*X[,3] + rnorm(N, 0, sqrt(0.5))  # rerun v2: W2, W3 variance 0.5 (was sd 0.5)
   R = list()
   R$C = C
   return(R)

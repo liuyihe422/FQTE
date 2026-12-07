@@ -1,6 +1,5 @@
 # Numbers quoted in the Section 4 text (c = 0.01 results).
-# Usage: Rscript text_numbers.R <results dir, e.g. results/c0.01>
-r <- commandArgs(TRUE)[1]; s <- read.csv(file.path(r, "ise_tables.csv")); s$m <- c("Unweighted-QR"="u","Np-QR"="np","Para-QR"="para")[s$Method]
+r <- Sys.getenv("RES", "results_c0.01"); s <- read.csv(file.path(r, "ise_tables.csv")); s$m <- c("Unweighted-QR"="u","Np-QR"="np","Para-QR"="para")[s$Method]
 w <- reshape(s[, c("setting","N","tau","combo","het","m","MISE","AISE","ISB")], idvar = c("setting","N","tau","combo","het"), timevar = "m", direction = "wide")
 w$pve <- ifelse(w$combo %% 2 == 1, 0.95, 0.99); w$ps <- ifelse(w$combo <= 2, 0.95, 0.99)
 cat("ISB reduced vs unweighted: np", sum(w$ISB.np < w$ISB.u), "para", sum(w$ISB.para < w$ISB.u), "of", nrow(w), "\n")

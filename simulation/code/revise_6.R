@@ -44,12 +44,13 @@ getFPC_bimodal = function(N, conf){
   # 缩放 A1 以匹配原始设定的方差规模 (sqrt(16)=4)
   A[,1] = (raw_A1 / sqrt(2.5)) * 4  # rerun: population sd of raw_A1 (was sd(raw_A1))
 
-  # 其他主成分为噪音 (这里设为标准正态)
-  A[,2] = rnorm(N) * sqrt(12)
-  A[,3] = rnorm(N) * sqrt(8)
-  A[,4] = rnorm(N) * sqrt(4)
-  A[,5] = rnorm(N) * sqrt(1)
-  A[,6] = rnorm(N) * sqrt(1/2)
+  # rerun v2: A2-A6 bimodal (was normal), independent of C, so C affects A only through A1.
+  # Same shape as r_bimodal (0.5 N(-2,1) + 0.5 N(2,1), variance 5), rescaled to variance lambda_k.
+  A[,2] = r_bimodal(N) * sqrt(12/5)
+  A[,3] = r_bimodal(N) * sqrt(8/5)
+  A[,4] = r_bimodal(N) * sqrt(4/5)
+  A[,5] = r_bimodal(N) * sqrt(1/5)
+  A[,6] = r_bimodal(N) * sqrt(1/2/5)
 
   R = list()
   R$A = A
